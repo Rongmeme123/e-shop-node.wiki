@@ -54,12 +54,14 @@ app
 ## 举例说明server端运行逻辑
 
 1. 浏览器访问[http://18.136.50.163](http://18.136.50.163)
+
 2. 走到路由文件`routes/index.js`里，执行到以下部分：
 ``` javascript
 router.use('/api', apiRoutes.routes(), apiRoutes.allowedMethods());
 router.use('', viewRoutes.routes());
 ```
 当前hostname后面路径是空，不是`/api`，所以不会走到apiRoutes里，所以走到下一步的viewRoutes里，去进行页面模板渲染。
+
 3. 打开`routes/views/index.js`，因为当前地址hostname后面路径是空，相当于'/'根目录，所以我们找代码`router.get('/', ...`部分。好的，很简单就找到了。
 ``` javascript
 router.get('/', async (ctx, next) => {
@@ -89,7 +91,9 @@ router.get('/', async (ctx, next) => {
 });
 ```
 这边前边做了一点处理，就是当`query`参数里没有`catid`的话，我们就拿所有类别`categories`里的第一类别，然后重定向到`/catid=这里是第一个类别的catid`地址。重定向，然后又走到了当前这个路由方法里，只不过这一次`query`参数里有`catid`。那么现在可以取到页面需要的所有数据了：`categories`（所有类别）,`products`（该类别下的所有商品），`currentCategory`（当前类别）。下一步就是取渲染页面啦！
+
 4. 还是刚刚那个路由方法，最后`ctx.render`的部分，它渲染的页面是`business/category`下的模板页面。我们打开`views/business/category`下的`index.ejs`，就是我们这个页面的模板啦，里面就是拿到数据和模板拼接了一下。但是很奇怪为什么知道在这个目录下找呢？
+
 5. 上面的结构图里`app/index.js`给它的描述是`（web服务的相关配置：路由配置、模板引擎、静态资源文件夹）`，那就打开看看吧。
 ``` javascript
 // apply ejs view template
@@ -98,6 +102,7 @@ app.use(views(path.join(__dirname, 'views'), {
 }));
 ```
 这边`__dirname`就node环境下表示当前目录的意思，那么这句话就是所有的views（视图）都去当前目录下的`views`这个文件夹里去找。所以上面自然而然就去`app/views`下的`business/category`里去找咯。
+
 6. 对了，是不是没有讲怎么从数据库拿数据的啊！看`3.`里的代码：
 ``` javascript
 const categories = await categoryService.queryAll();
